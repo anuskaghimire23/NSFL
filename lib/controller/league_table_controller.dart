@@ -1,4 +1,3 @@
-
 import 'package:get/get.dart';
 import 'package:nsfl/model/points_table_model.dart';
 import 'package:nsfl/service/home_service.dart';
@@ -82,11 +81,9 @@ class LeagueTableController extends GetxController {
         // Do not count unfinished matches.
         if (status != 'completed') continue;
 
-        final homeScore = _parseScore(match['scoreHome']);
-        final awayScore = _parseScore(match['scoreAway']);
-
-        // Ignore matches with missing scores.
-        if (homeScore == null || awayScore == null) continue;
+        // The API sends null instead of 0 for a team that did not score.
+        final homeScore = _parseScore(match['scoreHome']) ?? 0;
+        final awayScore = _parseScore(match['scoreAway']) ?? 0;
 
         final homeTeam = match['homeTeam'];
         final awayTeam = match['awayTeam'];

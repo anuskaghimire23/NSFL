@@ -11,6 +11,7 @@ import 'package:nsfl/widgets/homeheader_widgets.dart';
 
 import '../controller/home_controller.dart';
 import '../utils/app_color.dart';
+import '../routes/app_routes.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -90,7 +91,7 @@ class _HomeViewState extends State<HomeView> {
                               icon: Icons.track_changes_rounded,
                               title: 'Results',
                               onTap: () {
-                                showComingSoon('Results');
+                                Get.toNamed(AppRoutes.results);
                               },
                             ),
                             const SizedBox(width: 12),

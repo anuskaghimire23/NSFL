@@ -349,9 +349,20 @@ void selectGrandFinale() {
         ? match["scoreHome"] ?? match["score_home"]
         : match["scoreAway"] ?? match["score_away"];
 
-    if (value == null) return null;
+    if (value != null) return num.tryParse(value.toString())?.toInt();
 
-    return num.tryParse(value.toString())?.toInt();
+    // The API sends null instead of 0 in a finished match.
+    final status = (match["status"] ?? "")
+        .toString()
+        .toLowerCase()
+        .replaceAll(" ", "_");
+
+    const finished = [
+      "completed", "complete", "finished", "full_time",
+      "fulltime", "ft", "played",
+    ];
+
+    return finished.contains(status) ? 0 : null;
   }
 
   // CALCULATE STANDINGS

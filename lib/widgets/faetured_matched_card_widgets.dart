@@ -100,10 +100,10 @@ final statusText = _isLive(match)
                   padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
                   child: Column(
                     children: [
-                      Obx(() => Text(
-      controller.grandFinalScore,
-      // style: ..., // keep your existing style
-    )),
+                      Text(
+                        controller.grandFinalScore,
+                        style: _style(26, FontWeight.w900),
+                      ),
                       const SizedBox(height: 4),
                       Text(statusText, style: _style(11, FontWeight.w700)),
                     ],
@@ -318,7 +318,7 @@ Map? _pickMatch() {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFEC1E85), Color(0xFF8E0E52)],
+          colors: [Color.fromARGB(255, 199, 58, 128), Color.fromARGB(255, 83, 17, 52)],
         ),
       ),
       child: child,

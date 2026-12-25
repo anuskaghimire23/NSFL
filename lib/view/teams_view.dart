@@ -180,7 +180,7 @@ class TeamsView extends GetView<TeamsController> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFFF0268A), Color(0xFF9E0B52)],
+                  colors: [Color.fromARGB(255, 218, 80, 149), Color.fromARGB(255, 155, 31, 91)],
                 ),
               ),
               child: Column(

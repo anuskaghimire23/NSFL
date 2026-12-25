@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../controller/onboarding_controller.dart';
+import '../routes/app_routes.dart';
 import '../utils/app_color.dart';
 
 class OnboardingView extends GetView<OnboardingController> {
@@ -152,26 +153,29 @@ class OnboardingView extends GetView<OnboardingController> {
       const SizedBox(height: 14),
 
       // FEATURE CARDS
-      const Row(
+      Row(
         children: [
           Expanded(
             child: FeatureCard(
               icon: Icons.calendar_today_outlined,
               title: 'Fixtures &\nresults',
+              onTap: () => controller.openPage(AppRoutes.fixtures),
             ),
           ),
-          SizedBox(width: 11),
+          const SizedBox(width: 11),
           Expanded(
             child: FeatureCard(
               icon: Icons.emoji_events_outlined,
               title: 'Table & stats',
+              onTap: () => controller.openPage(AppRoutes.leagueTable),
             ),
           ),
-          SizedBox(width: 11),
+          const SizedBox(width: 11),
           Expanded(
             child: FeatureCard(
               icon: Icons.people_outline_rounded,
               title: 'Teams &\nplayers',
+              onTap: () => controller.openPage(AppRoutes.teams),
             ),
           ),
         ],
@@ -244,11 +248,20 @@ class FeatureCard extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  const FeatureCard({super.key, required this.icon, required this.title});
+  final VoidCallback onTap;
+
+  const FeatureCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
       constraints: const BoxConstraints(minHeight: 101),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       decoration: BoxDecoration(
@@ -286,6 +299,7 @@ class FeatureCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

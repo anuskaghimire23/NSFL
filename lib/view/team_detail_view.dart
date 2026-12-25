@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nsfl/controller/team_detail_controller.dart';
 import 'package:nsfl/model/team_model.dart';
+import 'package:nsfl/widgets/team_matches.dart';
 import 'package:nsfl/widgets/team_ui.dart';
 
 class TeamDetailView extends GetView<TeamDetailController> {
@@ -38,7 +39,10 @@ class TeamDetailView extends GetView<TeamDetailController> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
                 children: [
-                  _infoCard(team),
+                  if (tab == 'Matches')
+                    TeamMatchesHeader(team: team, controller: controller)
+                  else
+                    _infoCard(team),
                   const SizedBox(height: 20),
                   Row(
                     children: [
@@ -52,14 +56,7 @@ class TeamDetailView extends GetView<TeamDetailController> {
                   ),
                   const SizedBox(height: 14),
                   if (tab == 'Matches')
-                    Padding(
-                      padding: const EdgeInsets.all(30),
-                      child: Text(
-                        'Team matches are coming soon.',
-                        textAlign: TextAlign.center,
-                        style: TeamUi.body(14, TeamUi.grey),
-                      ),
-                    )
+                    TeamMatchesTab(controller: controller)
                   else ...[
                     SizedBox(
                       height: 40,

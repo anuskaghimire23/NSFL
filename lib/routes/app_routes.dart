@@ -8,6 +8,7 @@ class AppRoutes {
   static const String teams = '/teams';
   static const String more = '/more';
   static const String scorer = '/scorer';
+  static const String results = '/results';
 }
 
 
