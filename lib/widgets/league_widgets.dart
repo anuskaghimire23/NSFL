@@ -136,30 +136,47 @@ class LeagueStandings extends GetView<HomeController> {
             }
 
             return Column(
-              children: List.generate(
-                controller.pointsTable.take(5).length,
-                (index) {
-                  final team = controller.pointsTable[index];
+              children: [
+                ...List.generate(
+                  controller.pointsTable.take(4).length,
+                  (index) {
+                    final team = controller.pointsTable[index];
 
-                  final goalDifference =
-                      team.goalsFor - team.goalsAgainst;
+                    final goalDifference =
+                        team.goalsFor - team.goalsAgainst;
 
-                  return _teamRow(
-                    position: index + 1,
-                    teamName: team.team.teamName,
-                    teamLogo: team.team.teamLogo,
-                    played: team.matchPlayed,
-                    won: team.matchWon,
-                    drawn: team.matchDrawn,
-                    lost: team.matchLost,
-                    goalsFor: team.goalsFor,
-                    goalsAgainst: team.goalsAgainst,
-                    goalDifference: goalDifference,
-                    points: team.points,
-                    form: team.form,
-                  );
-                },
-              ),
+                    return _teamRow(
+                      position: index + 1,
+                      teamName: team.team.teamName,
+                      teamLogo: team.team.teamLogo,
+                      played: team.matchPlayed,
+                      won: team.matchWon,
+                      drawn: team.matchDrawn,
+                      lost: team.matchLost,
+                      goalsFor: team.goalsFor,
+                      goalsAgainst: team.goalsAgainst,
+                      goalDifference: goalDifference,
+                      points: team.points,
+                      form: team.form,
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: TextButton(
+                    onPressed: () {
+                      Get.toNamed('/league-standings');
+                    },
+                    child: const Text(
+                      'View Full Table',
+                      style: TextStyle(
+                        color: Color(0xFFFF2990),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             );
           }),
 

@@ -7,6 +7,10 @@ class HomeService {
     return await DioConnector.dio.get("headlines");
   }
 
+  static Future<Response> getMatches() async {
+  return await DioConnector.dio.get("matches");
+}
+
   static Future<Response> getUpcoming() async {
     return await DioConnector.dio.get("upcoming");
   }

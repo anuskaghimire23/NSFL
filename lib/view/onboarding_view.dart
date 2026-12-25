@@ -1,282 +1,288 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../controller/onboarding_controller.dart';
 import '../utils/app_color.dart';
-import '../widgets/primary_button.dart';
 
 class OnboardingView extends GetView<OnboardingController> {
   const OnboardingView({super.key});
 
+  // Moves the artwork up (fraction of screen width).
+  // Bigger = logo sits higher. Tune between 0.20 and 0.40.
+  static const double _imageLift = 0.30;
+
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final width = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      backgroundColor: AppColor.background,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.topRight,
-            radius: 1.3,
-            colors: [
-              Color(0xFF4D1035),
-              Color(0xFF190D19),
-              AppColor.background,
-            ],
-            stops: [0.0, 0.45, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-
-                // ONBOARDING IMAGE
-                SizedBox(
-                  width: double.infinity,
-                  height: screenHeight * 0.45,
-                  child: ClipRect(
-                    child: Image.asset(
-                      'assets/images/onboarding.png',
-                      width: double.infinity,
-                      height: double.infinity,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Center(
-                          child: Text(
-                            'NSFL',
-                            style: TextStyle(
-                              color: AppColor.primary,
-                              fontSize: 65,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        );
-                      },
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColor.background,
+        body: Stack(
+          children: [
+            // ARTWORK: full width, behind the status bar
+            Positioned(
+              top: -width * _imageLift,
+              left: 0,
+              right: 0,
+              child: Image.asset(
+                'assets/images/onboarding.png',
+                width: width,
+                fit: BoxFit.fitWidth,
+                errorBuilder: (_, __, ___) => SizedBox(
+                  height: width * 1.4,
+                  child: Center(
+                    child: Text(
+                      'NSFL',
+                      style: GoogleFonts.barlowCondensed(
+                        color: AppColor.primary,
+                        fontSize: 72,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
+              ),
+            ),
 
-                // MAIN CONTENT
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.065,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-
-                      const SizedBox(height: 8),
-
-                      // SEASON LABEL
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColor.primary.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: const Text(
-                          'SEASON 2026',
-                          style: TextStyle(
-                            color: AppColor.primary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 23),
-
-                      // WELCOME HEADING
-                      const Text(
-                        'WELCOME TO NSFL',
-                        style: TextStyle(
-                          color: AppColor.white,
-                          fontSize: 32,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.5,
-                          height: 1.1,
-                        ),
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // DESCRIPTION
-                      const Text(
-                        'Live scores, fixtures, standings, teams and '
-                        'players from the Nepal School Football League '
-                        '— all in one place.',
-                        style: TextStyle(
-                          color: AppColor.grey,
-                          fontSize: 16,
-                          height: 1.4,
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // FEATURE CARDS
-                      const Row(
-                        children: [
-
-                          Expanded(
-                            child: FeatureCard(
-                              icon: Icons.calendar_month_rounded,
-                              title: 'Fixtures &\nresults',
-                            ),
-                          ),
-
-                          SizedBox(width: 12),
-
-                          Expanded(
-                            child: FeatureCard(
-                              icon: Icons.emoji_events_rounded,
-                              title: 'Table & stats',
-                            ),
-                          ),
-
-                          SizedBox(width: 12),
-
-                          Expanded(
-                            child: FeatureCard(
-                              icon: Icons.groups_rounded,
-                              title: 'Teams &\nplayers',
-                            ),
-                          ),
-
-                        ],
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // GET STARTED BUTTON
-                      PrimaryButton(
-                        title: 'GET STARTED',
-                        onPressed: controller.getStarted,
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // LOGIN COMING SOON
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-
-                          Icon(
-                            Icons.lock_outline,
-                            color: AppColor.lightGrey,
-                            size: 16,
-                          ),
-
-                          SizedBox(width: 7),
-
-                          Text(
-                            'Accounts and log in are coming soon',
-                            style: TextStyle(
-                              color: AppColor.lightGrey,
-                              fontSize: 12,
-                            ),
-                          ),
-
-                        ],
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // FOOTER
-                      const Center(
-                        child: Text(
-                          'By continuing you agree to the Terms and Privacy Policy',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColor.lightGrey,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 15),
+            // FADE: blends the artwork into the background
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: width * 1.6,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColor.background.withOpacity(0),
+                      AppColor.background.withOpacity(0),
+                      AppColor.background,
                     ],
+                    stops: const [0.0, 0.48, 0.72],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+
+            // CONTENT: anchored to the bottom, scrolls on small phones
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(27, 0, 27, 10),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: _content(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  List<Widget> _content() {
+    return [
+      // SEASON LABEL
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppColor.primary.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: Text(
+            'SEASON 2026',
+            style: GoogleFonts.barlow(
+              color: AppColor.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+
+      // HEADING
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          'WELCOME TO NSFL',
+          style: GoogleFonts.barlowCondensed(
+            color: AppColor.white,
+            fontSize: 38,
+            fontWeight: FontWeight.w800,
+            height: 1.1,
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+
+      // DESCRIPTION
+      Text(
+        'Live scores, fixtures, standings, teams and '
+        '\n players from the Nepal School Football League '
+        '\n — all in one place.',
+        style: GoogleFonts.barlow(
+          color: AppColor.grey,
+          fontSize: 14,
+          height: 1.35,
+        ),
+      ),
+      const SizedBox(height: 14),
+
+      // FEATURE CARDS
+      const Row(
+        children: [
+          Expanded(
+            child: FeatureCard(
+              icon: Icons.calendar_today_outlined,
+              title: 'Fixtures &\nresults',
+            ),
+          ),
+          SizedBox(width: 11),
+          Expanded(
+            child: FeatureCard(
+              icon: Icons.emoji_events_outlined,
+              title: 'Table & stats',
+            ),
+          ),
+          SizedBox(width: 11),
+          Expanded(
+            child: FeatureCard(
+              icon: Icons.people_outline_rounded,
+              title: 'Teams &\nplayers',
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 15),
+
+      // GET STARTED BUTTON
+      SizedBox(
+        height: 53,
+        child: ElevatedButton(
+          onPressed: controller.getStarted,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color.fromARGB(255, 240, 72, 156),
+            foregroundColor: Colors.black,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'GET STARTED',
+                style: GoogleFonts.barlowCondensed(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right_rounded, size: 22),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 13),
+
+      // LOGIN COMING SOON
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.lock_outline, color: AppColor.lightGrey, size: 15),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              'Accounts and log in are coming soon',
+              style: GoogleFonts.barlow(
+                color: AppColor.lightGrey,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+
+      // FOOTER
+      Text(
+        'By continuing you agree to the Terms and Privacy Policy',
+        textAlign: TextAlign.center,
+        style: GoogleFonts.barlow(color: AppColor.lightGrey, fontSize: 10),
+      ),
+    ];
+  }
 }
 
-
 // REUSABLE FEATURE CARD
-
 class FeatureCard extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  const FeatureCard({
-    super.key,
-    required this.icon,
-    required this.title,
-  });
+  const FeatureCard({super.key, required this.icon, required this.title});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 130,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 4,
-        vertical: 12,
-      ),
+      constraints: const BoxConstraints(minHeight: 101),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFF17141B),
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.04),
-        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.04)),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-
-          // CIRCULAR ICON BACKGROUND
           Container(
-            width: 48,
-            height: 48,
+            width: 37,
+            height: 37,
             decoration: BoxDecoration(
               color: AppColor.primary.withOpacity(0.13),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              icon,
-              color: AppColor.primary,
-              size: 25,
-            ),
+            child: Icon(icon, color: AppColor.primary, size: 19),
           ),
-
-          const SizedBox(height: 12),
-
-          // FEATURE TITLE
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColor.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              height: 1.2,
+          const SizedBox(height: 9),
+          // Fixed height keeps the icons level across all three cards
+          SizedBox(
+            height: 30,
+            child: Center(
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.barlow(
+                  color: AppColor.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
+                ),
+              ),
             ),
           ),
         ],
