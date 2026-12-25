@@ -1,4 +1,3 @@
-
 import 'package:get/get.dart';
 import 'package:nsfl/model/point_status_model.dart';
 import 'package:nsfl/model/points_table_model.dart';
@@ -45,31 +44,24 @@ class HomeController extends GetxController {
   var currentMatch = Rxn<dynamic>();
 
   var pointsTable = <PointsTableModel>[].obs;
-
   var players = <Datum>[].obs;
 
   var playerTeamIdMap = <int, int>{}.obs;
   var playerPositionMap = <int, String>{}.obs;
 
   var sponsors = <Doc>[].obs;
-
-  // All matches downloaded from backend
   var matches = <dynamic>[].obs;
 
-  // League table tab
   var selectedTableTab = 'Overall'.obs;
-
-  // Calculated standings
   var leagueStandings = <LeagueStanding>[].obs;
 
-  // ------------------------------------------------
   // HOME DATA
-  // ------------------------------------------------
 
   Future<void> getHomeData() async {
     isLoading.value = true;
 
     try {
+      // Headlines
       try {
         final response = await HomeService.getHeadlines();
         headlines.value = response.data["docs"] ?? [];
@@ -77,21 +69,14 @@ class HomeController extends GetxController {
         print("Headline Error: $e");
       }
 
+      // Upcoming match
       try {
         final response = await HomeService.getUpcoming();
         upcomingMatch.value = response.data["data"];
       } catch (e) {
         print("Upcoming Error: $e");
       }
-
-      try {
-        final response = await HomeService.getCurrentMatch();
-        currentMatch.value = response.data["data"];
-      } catch (e) {
-        print("Current Error: $e");
-      }
-
-      // Overall points table
+ // Overall points table
       try {
         final response = await HomeService.getPointsTable();
 
@@ -106,7 +91,7 @@ class HomeController extends GetxController {
         print("Points Table Error: $e");
       }
 
-      // All matches
+      // Matches and Grand Finale
       await getMatches();
 
       // Teams and players mapping
@@ -127,7 +112,8 @@ class HomeController extends GetxController {
               final int playerId = _toInt(player["id"]);
 
               teamMap[playerId] = teamId;
-              positionMap[playerId] = player["position"] ?? "-";
+              positionMap[playerId] =
+                  player["position"] ?? "-";
             }
           }
         }
@@ -140,7 +126,8 @@ class HomeController extends GetxController {
 
       // Players
       try {
-        final response = await HomeService.getPlayersWithStats();
+        final response =
+            await HomeService.getPlayersWithStats();
 
         final List data = response.data["data"] ?? [];
 
@@ -155,7 +142,8 @@ class HomeController extends GetxController {
       try {
         final response = await HomeService.getSponsors();
 
-        final sponsorModel = SponsorModel.fromJson(response.data);
+        final sponsorModel =
+            SponsorModel.fromJson(response.data);
 
         sponsors.value = sponsorModel.docs;
       } catch (e) {
@@ -166,42 +154,151 @@ class HomeController extends GetxController {
     }
   }
 
-  // ------------------------------------------------
   // GET MATCHES
-  // ------------------------------------------------
 
-  Future<void> getMatches() async {
-    try {
-      final response = await HomeService.getMatches();
 
-      final data = response.data;
+ 
+Future<void> getMatches() async {
+  try {
+    final data = await HomeService.getMatches();
 
-      final List docs = data["docs"] ?? data["data"] ?? [];
+    matches.assignAll(data);
 
-      matches.assignAll(docs);
+    print('MATCHES DOWNLOADED: ${matches.length}');
 
-      print("MATCHES DOWNLOADED: ${matches.length}");
+    // Print all downloaded matches
+    for (final raw in matches) {
+      if (raw is! Map) continue;
 
-      calculateStandings(selectedTableTab.value);
-    } catch (e) {
-      print("Matches Error: $e");
+      final home = raw['homeTeam'];
+      final away = raw['awayTeam'];
+
+      print(
+        'MATCH ID: ${raw['id']} | '
+        'WEEK: ${raw['week']} | '
+        'HOME: ${home is Map ? home['team_name'] : home} | '
+        'AWAY: ${away is Map ? away['team_name'] : away} | '
+        'SCORE: ${raw['scoreHome']} - ${raw['scoreAway']}',
+      );
     }
+
+    selectGrandFinale();
+
+    calculateStandings(selectedTableTab.value);
+  } catch (e) {
+    print('Matches Error: $e');
+  }
+}
+
+
+  // SELECT GRAND FINALE
+
+void selectGrandFinale() {
+  final all = matches.whereType<Map>().toList();
+
+  if (all.isEmpty) {
+    currentMatch.value = null;
+    print('No matches available');
+    return;
   }
 
-  // ------------------------------------------------
+  // Find the latest week
+  final lastWeek = all
+      .map((m) => _toInt(m['week']))
+      .reduce((a, b) => a > b ? a : b);
+
+  // Get matches from the latest week
+  final lastWeekMatches = all
+      .where((m) => _toInt(m['week']) == lastWeek)
+      .toList();
+
+  // Grand Finale is the only match in the latest week
+  if (lastWeekMatches.length == 1) {
+    currentMatch.value = lastWeekMatches.first;
+
+    print('GRAND FINALE SELECTED: ${currentMatch.value}');
+  } else {
+    currentMatch.value = null;
+
+    print('Grand Finale not found');
+  }
+}
+
+
+//   void selectGrandFinale() {
+//     final all = matches.whereType<Map>().toList();
+//   print('HOME MATCHES COUNT: ${matches.length}');
+
+// for (final match in matches) {
+//   print('HOME MATCH: $match');
+// }
+//     if (all.isEmpty) {
+//       currentMatch.value = null;
+//       return;
+//     }
+
+//     // First check for an explicit final label, if provided.
+//     for (final match in all) {
+//       final stage = (
+//         match["stage"] ??
+//         match["round"] ??
+//         match["type"] ??
+//         ""
+//       ).toString().toLowerCase();
+
+//       if (stage == "grand finale" ||
+//           stage == "grand final" ||
+//           stage == "grand_finale" ||
+//           stage == "grand_final") {
+//         currentMatch.value = match;
+
+//         print("GRAND FINALE: $match");
+//         return;
+//       }
+//     }
+
+//     final lastWeek = all
+//         .map((m) => _toInt(m["week"]))
+//         .reduce((a, b) => a > b ? a : b);
+
+//     final lastWeekMatches = all
+//         .where((m) => _toInt(m["week"]) == lastWeek)
+//         .toList();
+
+//     if (lastWeek > 0 && lastWeekMatches.length == 1) {
+//       currentMatch.value = lastWeekMatches.first;
+
+//       print("GRAND FINALE: ${currentMatch.value}");
+//     } else {
+//       currentMatch.value = null;
+//       print("Grand Finale not found in downloaded matches");
+//     }
+//   }
+
+  // GRAND FINALE SCORE (use this in the Home card)
+
+  String get grandFinalScore {
+    final match = currentMatch.value;
+    if (match is! Map) return 'VS';
+
+    final home = _score(match, true);
+    final away = _score(match, false);
+
+    return home == null || away == null ? 'VS' : '$home - $away';
+  }
+
   // SAFE VALUE CONVERSION
-  // ------------------------------------------------
 
   int _toInt(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;
     if (value is num) return value.toInt();
+
     return int.tryParse(value.toString()) ?? 0;
   }
 
-  // ------------------------------------------------
   // MATCH STATUS
-  // ------------------------------------------------
+  
 
   bool _isCompleted(Map match) {
     final status = (match["status"] ?? "")
@@ -236,9 +333,10 @@ class HomeController extends GetxController {
     final homeScore = _score(match, true);
     final awayScore = _score(match, false);
 
-    if (homeScore == null || awayScore == null) return false;
+    if (homeScore == null || awayScore == null) {
+      return false;
+    }
 
-    // If backend provides a status, require a recognized completed status.
     if (status.isNotEmpty) {
       return completedStatuses.contains(status);
     }
@@ -253,19 +351,16 @@ class HomeController extends GetxController {
 
     if (value == null) return null;
 
-    return int.tryParse(value.toString());
+    return num.tryParse(value.toString())?.toInt();
   }
 
-  // ------------------------------------------------
-  // CALCULATE HOME / AWAY / OVERALL STANDINGS
-  // ------------------------------------------------
+  // CALCULATE STANDINGS
 
   void calculateStandings(String tab) {
     selectedTableTab.value = tab;
 
     final Map<int, Map<String, dynamic>> table = {};
 
-    // Initialize all teams from the existing points table
     for (final item in pointsTable) {
       table[item.teamId] = {
         "teamId": item.teamId,
@@ -305,14 +400,12 @@ class HomeController extends GetxController {
         continue;
       }
 
-      // Determine which matches to count
       final bool includeHome =
           tab == "Overall" || tab == "Home";
 
       final bool includeAway =
           tab == "Overall" || tab == "Away";
 
-      // HOME TEAM STATISTICS
       if (includeHome) {
         _updateTeam(
           table[homeId]!,
@@ -321,7 +414,6 @@ class HomeController extends GetxController {
         );
       }
 
-      // AWAY TEAM STATISTICS
       if (includeAway) {
         _updateTeam(
           table[awayId]!,
@@ -347,12 +439,12 @@ class HomeController extends GetxController {
       );
     }).toList();
 
-    // Sort by points, goal difference, goals scored
     standings.sort((a, b) {
       final points = b.points.compareTo(a.points);
       if (points != 0) return points;
 
-      final gd = b.goalDifference.compareTo(a.goalDifference);
+      final gd =
+          b.goalDifference.compareTo(a.goalDifference);
       if (gd != 0) return gd;
 
       return b.goalsFor.compareTo(a.goalsFor);
@@ -361,9 +453,7 @@ class HomeController extends GetxController {
     leagueStandings.assignAll(standings);
   }
 
-  // ------------------------------------------------
   // UPDATE TEAM STATISTICS
-  // ------------------------------------------------
 
   void _updateTeam(
     Map<String, dynamic> team,
@@ -392,10 +482,6 @@ class HomeController extends GetxController {
 
     (team["form"] as List<String>).add(result);
   }
-
-  // ------------------------------------------------
-  // TAB SELECTION
-  // ------------------------------------------------
 
   void changeTableTab(String tab) {
     calculateStandings(tab);

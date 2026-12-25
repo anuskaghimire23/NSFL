@@ -37,19 +37,28 @@ class FinalMatchCard extends StatelessWidget {
       final awayScore = _findScore(match, 'away', 'Away');
       final hasScore = homeScore != null && awayScore != null;
 
-      // Shows the API field names in the console if no score was found
+    
       if (!hasScore) {
         for (final entry in match.entries) {
           debugPrint('MATCH FIELD ${entry.key}: ${entry.value}');
         }
       }
 
+      // final status = _status(match);
+      // final statusText = _isLive(match)
+      //     ? 'LIVE'
+      //     : _isFinished(match)
+      //         ? 'FULL TIME'
+      //         : status.replaceAll('_', ' ').toUpperCase();
       final status = _status(match);
-      final statusText = _isLive(match)
-          ? 'LIVE'
-          : _isFinished(match)
-              ? 'FULL TIME'
-              : status.replaceAll('_', ' ').toUpperCase();
+
+final statusText = _isLive(match)
+    ? 'LIVE'
+    : _isFinished(match)
+        ? 'FULL TIME'
+        : status.isEmpty
+            ? 'UPCOMING'
+            : status.replaceAll('_', ' ').toUpperCase();
 
       final stage = _text(
         match['stage'] ?? match['round'] ?? match['matchType'],
@@ -71,10 +80,8 @@ class FinalMatchCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    stage.isEmpty
-                        ? 'LATEST MATCH'
-                        : stage.replaceAll('_', ' ').toUpperCase(),
-                    style: _style(11, FontWeight.w700),
+                    'GRAND FINALE',
+                    style: TextStyle(color: Colors.white),
                   ),
                 ),
                 const Spacer(),
@@ -93,10 +100,10 @@ class FinalMatchCard extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
                   child: Column(
                     children: [
-                      Text(
-                        hasScore ? '$homeScore - $awayScore' : 'VS',
-                        style: _style(34, FontWeight.w900),
-                      ),
+                      Obx(() => Text(
+      controller.grandFinalScore,
+      // style: ..., // keep your existing style
+    )),
                       const SizedBox(height: 4),
                       Text(statusText, style: _style(11, FontWeight.w700)),
                     ],
@@ -132,25 +139,32 @@ class FinalMatchCard extends StatelessWidget {
     });
   }
 
-  // ---------------- MATCH SELECTION ----------------
+Map? _pickMatch() {
+  final match = controller.currentMatch.value;
 
-  // Live match first, otherwise the most recent finished match.
-  Map? _pickMatch() {
-    final all = controller.matches.whereType<Map>().toList();
-    final current = controller.currentMatch.value;
-
-    if (current is Map && _isLive(current)) return current;
-
-    for (final match in all) {
-      if (_isLive(match)) return match;
-    }
-
-    final finished = all.where(_isFinished).toList();
-    if (finished.isEmpty) return null;
-
-    finished.sort((a, b) => _date(b).compareTo(_date(a)));
-    return finished.first;
+  if (match is Map) {
+    return match;
   }
+
+  return null;
+}
+ 
+  // Map? _pickMatch() {
+  //   final all = controller.matches.whereType<Map>().toList();
+  //   final current = controller.currentMatch.value;
+
+  //   if (current is Map && _isLive(current)) return current;
+
+  //   for (final match in all) {
+  //     if (_isLive(match)) return match;
+  //   }
+
+  //   final finished = all.where(_isFinished).toList();
+  //   if (finished.isEmpty) return null;
+
+  //   finished.sort((a, b) => _date(b).compareTo(_date(a)));
+  //   return finished.first;
+  // }
 
   String _status(Map match) =>
       (match['status'] ?? '').toString().toLowerCase().replaceAll(' ', '_');
@@ -215,27 +229,57 @@ class FinalMatchCard extends StatelessWidget {
 
   // ---------------- TEAM DATA ----------------
 
+  // ({String name, String logo}) _team(dynamic raw, String fallback) {
+  //   var name = '';
+  //   dynamic logo;
+  //   dynamic id = raw;
+
+  //   if (raw is Map) {
+  //     id = raw['id'];
+  //     name = _text(raw['teamName'] ?? raw['name']);
+  //     logo = raw['teamLogo'] ?? raw['logo'];
+  //   }
+
+  //   // Fill anything missing from the points table
+  //   for (final item in controller.pointsTable) {
+  //     if ('${item.teamId}' != '$id') continue;
+
+  //     if (name.isEmpty) name = _text(item.team.teamName);
+  //     logo ??= item.team.teamLogo;
+  //   }
+
+  //   return (name: name.isEmpty ? fallback : name, logo: _logoUrl(logo));
+  // }
   ({String name, String logo}) _team(dynamic raw, String fallback) {
-    var name = '';
-    dynamic logo;
-    dynamic id = raw;
+  var name = '';
+  dynamic logo;
+  dynamic id = raw;
 
-    if (raw is Map) {
-      id = raw['id'];
-      name = _text(raw['teamName'] ?? raw['name']);
-      logo = raw['teamLogo'] ?? raw['logo'];
-    }
+  if (raw is Map) {
+    id = raw['id'];
 
-    // Fill anything missing from the points table
-    for (final item in controller.pointsTable) {
-      if ('${item.teamId}' != '$id') continue;
+    name = _text(
+      raw['team_name'] ?? raw['teamName'] ?? raw['name'],
+    );
 
-      if (name.isEmpty) name = _text(item.team.teamName);
-      logo ??= item.team.teamLogo;
-    }
-
-    return (name: name.isEmpty ? fallback : name, logo: _logoUrl(logo));
+    logo = raw['team_logo'] ?? raw['teamLogo'] ?? raw['logo'];
   }
+
+  for (final item in controller.pointsTable) {
+    if ('${item.teamId}' != '$id') continue;
+
+    if (name.isEmpty) {
+      name = _text(item.team.teamName);
+    }
+
+    logo ??= item.team.teamLogo;
+  }
+
+  return (
+    name: name.isEmpty ? fallback : name,
+    logo: _logoUrl(logo),
+  );
+}
 
   String _text(dynamic value) {
     if (value is Map) return _text(value['name'] ?? value['title']);

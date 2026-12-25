@@ -61,7 +61,7 @@ class LeagueTableController extends GetxController {
       // 2. Fetch all matches
       final matchesResponse = await HomeService.getMatches();
 
-      final List matches = matchesResponse.data['docs'] ?? [];
+      final List matches = matchesResponse;
 
       // Create a statistics object for every team.
       final Map<int, _TeamStats> homeStats = {};

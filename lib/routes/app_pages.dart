@@ -1,9 +1,8 @@
 import 'package:get/get.dart';
-
+import 'package:nsfl/binding/fixture_binding.dart';
 import 'package:nsfl/binding/home_bindings.dart';
 import 'package:nsfl/binding/onboarding_binding.dart';
 import 'package:nsfl/binding/team_bindings.dart';
-
 import 'package:nsfl/view/onboarding_view.dart';
 import 'package:nsfl/view/home_view.dart';
 import 'package:nsfl/view/fixture_view.dart';
@@ -40,7 +39,11 @@ class AppPages {
       page: () => const FixturesView(),
     ),
 
-    
+     GetPage(
+        name: '/fixtures',
+      page: () => const FixturesView(),
+      binding: FixturesBinding(),
+    ),
 
     GetPage(
       name: AppRoutes.more,

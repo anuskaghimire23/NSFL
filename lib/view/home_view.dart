@@ -1,10 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nsfl/widgets/app_bottom_navigation.dart';
 import 'package:nsfl/widgets/faetured_matched_card_widgets.dart';
 import 'package:nsfl/widgets/home_common_widgets.dart';
-import 'package:nsfl/widgets/home_match_widgets.dart';
 import 'package:nsfl/widgets/home_matches_section.dart';
 import 'package:nsfl/widgets/home_sponsors_highlights_section.dart';
 import 'package:nsfl/widgets/home_standings_section.dart';
@@ -167,30 +165,15 @@ class _HomeViewState extends State<HomeView> {
         ),
       ),
 
-      // SHARED BOTTOM NAVIGATION
-      // bottomNavigationBar: AppBottomNavigation(
-      //   selectedIndex: selectedIndex,
-      //   onTap: (index) {
-      //     if (index == 2) {
-      //       Get.toNamed('/league-table');
-      //       return;
-      //     }
-
-      //     setState(() {
-      //       selectedIndex = index;
-      //     });
-
-      //     if (index != 0) {
-      //       showComingSoon(
-      //         AppBottomNavigation.labels[index],
-      //       );
-      //     }
-      //   },
-      // ),
-      // SHARED BOTTOM NAVIGATION
 bottomNavigationBar: AppBottomNavigation(
   selectedIndex: selectedIndex,
   onTap: (index) {
+    // Fixtures
+    if (index == 1) {
+      Get.toNamed('/fixtures');
+      return;
+    }
+
     // Table
     if (index == 2) {
       Get.toNamed('/league-table');
