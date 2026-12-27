@@ -61,7 +61,11 @@ class Doc {
             jersey: json["jersey"],
             height: json["height"] == null ? null : Height.fromJson(json["height"]),
             weight: json["weight"] == null ? null : Weight.fromJson(json["weight"]),
-            img: json["img"] == null ? null : Img.fromJson(json["img"]),
+                       img: json["img"] is Map
+                ? Img.fromJson(json["img"])
+                : json["image"] is String
+                    ? Img(url: json["image"], alt: null)
+                    : null,
             goals: json["goals"],
             cleansheet: json["cleansheet"],
             appearance: json["appearance"],

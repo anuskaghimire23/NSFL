@@ -133,13 +133,14 @@ class TopScorerView extends GetView<TopScorerController> {
                 style: TextStyle(color: Colors.white54)),
           ),
         for (var i = 0; i < list.length; i++)
-          ScorerCard(
+                  ScorerCard(
             rank: i + 1,
             name: list[i].name ?? '',
             team: list[i].team?.teamName ?? '',
             position: list[i].position ?? '',
             goals: list[i].goals?.toInt() ?? 0,
             apps: list[i].appearance?.toInt() ?? 0,
+            image: list[i].img?.url ?? '',   // this line
           ),
       ],
     );

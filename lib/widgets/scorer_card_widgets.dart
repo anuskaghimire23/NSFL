@@ -1,5 +1,6 @@
 // lib/widget/scorer_card.dart
 import 'package:flutter/material.dart';
+import 'package:nsfl/utils/dio_connector.dart';
 
 /// Takes plain values, so it does not depend on any model.
 class ScorerCard extends StatelessWidget {
@@ -11,6 +12,7 @@ class ScorerCard extends StatelessWidget {
     required this.position,
     required this.goals,
     required this.apps,
+    this.image = '',
   });
 
   final int rank;
@@ -19,8 +21,24 @@ class ScorerCard extends StatelessWidget {
   final String position;
   final int goals;
   final int apps;
+  final String image; // filename or full URL from the API
+
+  // FILL IN: the web folder where player photos are stored, ending with "/".
+  static const _imageBase = '';
 
   static const _grey = Color(0xFF9A98A0);
+
+       String get _imageUrl {
+    if (image.isEmpty) return '';
+    if (image.startsWith('http')) return image;
+
+    var path = image.startsWith('/') ? image.substring(1) : image;
+    if (!path.startsWith('storage/')) path = 'storage/$path';
+
+    return Uri.parse(DioConnector.dio.options.baseUrl)
+        .resolve('/$path')
+        .toString();
+  }
 
   List<String> _words(String text) =>
       text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
@@ -51,6 +69,30 @@ class ScorerCard extends StatelessWidget {
     return colors[_teamShort] ?? const Color(0xFF4B5563);
   }
 
+  Widget _avatar() {
+        debugPrint('PHOTO $name | image="$image" | url="$_imageUrl"');
+    final initials = Center(
+      child: Text(_initials(name),
+          style: const TextStyle(
+              color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+    );
+
+    return ClipOval(
+      child: Container(
+        width: 54,
+        height: 54,
+        color: const Color(0xFF242328),
+        child: _imageUrl.isEmpty
+            ? initials
+            : Image.network(
+                _imageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => initials,
+              ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -74,15 +116,7 @@ class ScorerCard extends StatelessWidget {
                     fontWeight: FontWeight.bold)),
           ),
           const SizedBox(width: 12),
-          CircleAvatar(
-            radius: 27,
-            backgroundColor: const Color(0xFF242328),
-            child: Text(_initials(name),
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold)),
-          ),
+          _avatar(),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

@@ -43,7 +43,9 @@ class SeasonStatsSection extends StatelessWidget {
             HomeSectionTitle(
               title: 'Season Stats',
               action: 'See all',
-              onAction: () {},
+              onAction: () {
+                Get.toNamed('/season-stats');
+              },
             ),
             const SizedBox(height: 17),
             Row(

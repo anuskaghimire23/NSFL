@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nsfl/widgets/app_bottom_navigation.dart';
 import 'package:nsfl/widgets/faetured_matched_card_widgets.dart';
+import 'package:nsfl/widgets/highlight_section_widgets.dart';
 import 'package:nsfl/widgets/home_common_widgets.dart';
 import 'package:nsfl/widgets/home_matches_section.dart';
 import 'package:nsfl/widgets/home_sponsors_highlights_section.dart';
 import 'package:nsfl/widgets/home_standings_section.dart';
 import 'package:nsfl/widgets/home_stats_section.dart';
 import 'package:nsfl/widgets/homeheader_widgets.dart';
+import 'package:nsfl/widgets/sponsor_widgets.dart';
 
 import '../controller/home_controller.dart';
 import '../utils/app_color.dart';
@@ -66,17 +68,13 @@ class _HomeViewState extends State<HomeView> {
                       const SizedBox(height: 18),
 
                       // FEATURED MATCH
-                      FinalMatchCard(
-                        controller: controller,
-                      ),
+                      FinalMatchCard(controller: controller),
 
                       const SizedBox(height: 20),
 
                       // QUICK NAVIGATION
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Row(
                           children: [
                             QuickActionCard(
@@ -117,44 +115,32 @@ class _HomeViewState extends State<HomeView> {
                       const SizedBox(height: 27),
 
                       // LEAGUE STANDINGS
-                      LeagueStandingsSection(
-                        controller: controller,
-                      ),
+                      LeagueStandingsSection(controller: controller),
 
                       const SizedBox(height: 25),
 
                       // SEASON STATS
-                      SeasonStatsSection(
-                        controller: controller,
-                      ),
+                      SeasonStatsSection(controller: controller),
 
                       const SizedBox(height: 25),
 
                       // UPCOMING MATCHES
-                      UpcomingMatchesSection(
-                        controller: controller,
-                      ),
+                      UpcomingMatchesSection(controller: controller),
 
                       const SizedBox(height: 25),
 
                       // TOP SCORERS
-                      TopScorersSection(
-                        controller: controller,
-                      ),
+                      TopScorersSection(controller: controller),
 
                       const SizedBox(height: 28),
 
                       // SPONSORS
-                      SponsorsSection(
-                        controller: controller,
-                      ),
+                      PartnersSection(),
 
                       const SizedBox(height: 28),
 
                       // MATCH HIGHLIGHTS
-                      HighlightsSection(
-                        controller: controller,
-                      ),
+                      HighlightSection(controller: controller),
 
                       const SizedBox(height: 25),
                     ],
@@ -166,38 +152,41 @@ class _HomeViewState extends State<HomeView> {
         ),
       ),
 
-bottomNavigationBar: AppBottomNavigation(
-  selectedIndex: selectedIndex,
-  onTap: (index) {
-    // Fixtures
-    if (index == 1) {
-      Get.toNamed('/fixtures');
-      return;
-    }
+      bottomNavigationBar: AppBottomNavigation(
+        selectedIndex: selectedIndex,
+        onTap: (index) {
+          // Fixtures
+          if (index == 1) {
+            Get.toNamed('/fixtures');
+            return;
+          }
 
-    // Table
-    if (index == 2) {
-      Get.toNamed('/league-table');
-      return;
-    }
+          // Table
+          if (index == 2) {
+            Get.toNamed('/league-table');
+            return;
+          }
 
-    // Teams
-    if (index == 3) {
-      Get.toNamed('/teams');
-      return;
-    }
+          // Teams
+          if (index == 3) {
+            Get.toNamed('/teams');
+            return;
+          }
+          // More
+          if (index == 4) {
+            Get.toNamed('/more');
+            return;
+          }
 
-    setState(() {
-      selectedIndex = index;
-    });
+          setState(() {
+            selectedIndex = index;
+          });
 
-    if (index != 0) {
-      showComingSoon(
-        AppBottomNavigation.labels[index],
-      );
-    }
-  },
-),
+          if (index != 0) {
+            showComingSoon(AppBottomNavigation.labels[index]);
+          }
+        },
+      ),
     );
   }
 }

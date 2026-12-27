@@ -73,4 +73,23 @@ class HomeService {
   static Future<Response> getTeams() async {
     return await DioConnector.dio.get("teams");
   }
+
+    static Future<List<dynamic>> getAllPlayersWithStats() async {
+    final rows = <dynamic, dynamic>{};
+
+    for (var page = 1; page <= 50; page++) {
+      final response = await DioConnector.dio.get(
+        'players-with-stats',
+        queryParameters: {'page': page, 'limit': 100},
+      );
+      final List data = response.data['data'] ?? [];
+      final before = rows.length;
+      for (final row in data) {
+        rows[row['id']] = row;
+      }
+      if (rows.length == before) break; // no new players
+    }
+
+    return rows.values.toList();
+  }
 }

@@ -16,12 +16,11 @@ int playerId = -1;
     getPlayer();
   }
 
-  // Accepts an id (int or String) or a whole player object.
   void _readArguments() {
     final args = Get.arguments;
 
     if (args is Doc) {
-      player.value = args; // show it at once, then refresh
+      player.value = args; 
       playerId = args.id ?? -1;
     } else if (args is int) {
       playerId = args;
@@ -30,7 +29,7 @@ int playerId = -1;
     }
   }
 
-  // Reads the players list page by page until this player is found
+  
   Future<void> getPlayer() async {
     error.value = '';
 
