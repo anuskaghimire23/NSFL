@@ -140,7 +140,7 @@ class _HomeViewState extends State<HomeView> {
                       const SizedBox(height: 28),
 
                       // MATCH HIGHLIGHTS
-                      HighlightSection(controller: controller),
+                      // HighlightSection(controller: controller),
 
                       const SizedBox(height: 25),
                     ],

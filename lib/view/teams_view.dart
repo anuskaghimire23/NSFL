@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nsfl/controller/teams_controller.dart';
 import 'package:nsfl/model/team_model.dart';
+import 'package:nsfl/utils/file_url.dart';
 import 'package:nsfl/widgets/team_ui.dart';
 
 class TeamsView extends GetView<TeamsController> {
@@ -187,7 +188,7 @@ class TeamsView extends GetView<TeamsController> {
                 children: [
                   Avatar(
                     name: team.teamName,
-                    url: team.teamLogo?.url,
+                    url: fileUrl(team.teamLogo?.url),
                     color: _colors[(team.id ?? 0) % _colors.length],
                   ),
                   const SizedBox(height: 10),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nsfl/controller/team_detail_controller.dart';
 import 'package:nsfl/model/team_model.dart';
+import 'package:nsfl/utils/file_url.dart';
 import 'package:nsfl/widgets/team_matches.dart';
 import 'package:nsfl/widgets/team_ui.dart';
 
@@ -113,7 +114,7 @@ class TeamDetailView extends GetView<TeamDetailController> {
             children: [
               Avatar(
                 name: team.teamName,
-                url: team.teamLogo?.url,
+               url: fileUrl(team.teamLogo?.url),
                 size: 80,
               ),
               const SizedBox(width: 16),
@@ -239,7 +240,7 @@ class TeamDetailView extends GetView<TeamDetailController> {
             ),
             Avatar(
               name: player.name,
-              url: player.img?.url,
+             url: fileUrl(player.img?.url),
               person: true,
               size: 44,
               color: const Color(0xFF26222B),
@@ -266,7 +267,7 @@ class TeamDetailView extends GetView<TeamDetailController> {
         children: [
           Avatar(
             name: name,
-            url: image,
+          url: fileUrl(image),
             person: true,
             size: 54,
             color: const Color(0xFF26222B),

@@ -24,10 +24,18 @@ class TeamUi {
   ]) =>
       GoogleFonts.barlow(fontSize: size, fontWeight: weight, color: color);
 
-  static String imageUrl(String? url) {
+   static String imageUrl(String? url) {
     if (url == null || url.isEmpty) return '';
     if (url.startsWith('http')) return url;
-    return Uri.parse(DioConnector.dio.options.baseUrl).resolve(url).toString();
+
+    var path = url.startsWith('/') ? url.substring(1) : url;
+    // Same /storage/ folder that the League Table uses.
+    if (!path.startsWith('storage/') && !path.startsWith('api/')) {
+      path = 'storage/$path';
+    }
+    return Uri.parse(DioConnector.dio.options.baseUrl)
+        .resolve('/$path')
+        .toString();
   }
 
   static String initials(String? name) {
@@ -90,6 +98,32 @@ class Avatar extends StatelessWidget {
         style: TeamUi.heading(size * 0.36, textColor),
       ),
     );
+        // Player and staff photos: no circle, head kept, soft fade at the bottom.
+    if (person && link.isNotEmpty) {
+      return SizedBox(
+        width: size * 1.15,
+        height: size * 1.4,
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.white, Colors.white, Colors.transparent],
+            stops: [0.0, 0.7, 1.0],
+          ).createShader(bounds),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.network(
+              link,
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              errorBuilder: (_, __, ___) =>
+                  CircleAvatar(backgroundColor: color, child: text),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Container(
       width: size,
@@ -104,11 +138,11 @@ class Avatar extends StatelessWidget {
           : null,
       child: link.isEmpty
           ? text
-          : Padding(
-              padding: const EdgeInsets.all(3),
+          :  Padding(
+              padding: EdgeInsets.all(person ? 0 : 3),
               child: Image.network(
                 link,
-                fit: BoxFit.contain,
+                fit: person ? BoxFit.cover : BoxFit.contain,
                 errorBuilder: (_, __, ___) => text,
               ),
             ),
