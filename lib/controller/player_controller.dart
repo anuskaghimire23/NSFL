@@ -3,8 +3,7 @@ import 'package:nsfl/model/player_model.dart';
 import 'package:nsfl/service/team_service.dart';
 
 class PlayerController extends GetxController {
-  // -1 means no valid id was passed. Stays non-null for your view.
-  int playerId = -1;
+int playerId = -1;
 
   final player = Rxn<Doc>();
   final isLoading = false.obs;

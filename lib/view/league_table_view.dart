@@ -163,6 +163,16 @@ class LeagueTableView extends GetView<HomeController> {
             return;
           }
 
+          if (index == 1) {
+            Get.toNamed('/fixtures');
+            return;
+          }
+
+          if (index == 3) {
+            Get.toNamed('/teams');
+            return;
+          }
+
           Get.snackbar(
             AppBottomNavigation.labels[index],
             '${AppBottomNavigation.labels[index]} section is coming soon.',
